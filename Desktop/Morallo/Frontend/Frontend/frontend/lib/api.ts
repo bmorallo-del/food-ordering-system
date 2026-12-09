@@ -30,11 +30,21 @@ export async function apiClient<T>(
     ...restOptions,
   });
 
-  const data = await response.json();
+  const rawText = await response.text();
+  let data: Record<string, any> = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = { message: rawText };
+    }
+  }
 
   if (!response.ok) {
-    const errorMessage =
-      Array.isArray(data.message) ? data.message.join(", ") : data.message || "An unexpected error occurred.";
+    const rawMessage = data.message ?? data.error;
+    const errorMessage = Array.isArray(rawMessage)
+      ? rawMessage.join(", ")
+      : rawMessage || `Request failed (${response.status}).`;
     throw new Error(errorMessage);
   }
 

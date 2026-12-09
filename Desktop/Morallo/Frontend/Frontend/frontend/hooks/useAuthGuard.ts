@@ -14,15 +14,22 @@ export function useAuthGuard({ requireAuth = true }: AuthGuardOptions = {}) {
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const userIsAuth = isAuthenticated();
 
     if (requireAuth && !userIsAuth) {
       router.replace(CONFIG.ROUTES.LOGIN);
+      if (active) setIsChecking(false);
     } else if (!requireAuth && userIsAuth) {
       router.replace(CONFIG.ROUTES.DASHBOARD);
+      if (active) setIsChecking(false);
     } else {
-      setIsChecking(false);
+      if (active) setIsChecking(false);
     }
+
+    return () => {
+      active = false;
+    };
   }, [requireAuth, router]);
 
   return { isChecking };
