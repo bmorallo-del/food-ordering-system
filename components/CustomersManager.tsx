@@ -83,7 +83,7 @@ export function CustomersManager({
       <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs lg:col-span-5">
         <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
           <CardTitle className="text-base font-semibold text-[#143628]">
-            Add Customer (`customers`)
+            Add Customer
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
             Register customer details for order logging
@@ -174,10 +174,10 @@ export function CustomersManager({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold text-[#143628]">
-                Customers Directory (`customers`)
+                Customers Directory
               </CardTitle>
               <CardDescription className="text-xs text-[#3D6652]">
-                Saved customer IDs and contact records
+                Saved customer profiles and contact records
               </CardDescription>
             </div>
             <span className="rounded-full border border-[#9EC2B0] bg-[#D5E8DE] px-3 py-0.5 text-xs font-semibold text-[#153C2B] tabular-nums">
@@ -193,7 +193,7 @@ export function CustomersManager({
                 No customers listed yet
               </p>
               <p className="mt-1 text-xs text-[#476E5B]">
-                Add a customer on the left to generate a `customer_id`.
+                Add a customer on the left to create their profile and ID.
               </p>
             </div>
           ) : (

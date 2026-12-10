@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { apiClient } from "@/lib/api";
+import type { DashboardTab } from "@/app/dashboard/page";
 import type { FoodItem, Order, OrderItem, OrderItemInput } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,12 +19,14 @@ interface OrderItemsManagerProps {
   orders: Order[];
   foodItems: FoodItem[];
   onOrderUpdated?: (updatedOrder: Order) => void;
+  onNavigateTab?: (tab: DashboardTab) => void;
 }
 
 export function OrderItemsManager({
   orders,
   foodItems,
   onOrderUpdated,
+  onNavigateTab,
 }: OrderItemsManagerProps) {
   const [selectedOrderId, setSelectedOrderId] = useState<string>(
     orders[0]?.order_id ? String(orders[0].order_id) : ""
@@ -98,9 +101,9 @@ export function OrderItemsManager({
       }
 
       setQuantity("1");
-      setFeedback("Line item added to order.");
+      setFeedback("Item added to order.");
     } catch (err: any) {
-      setError(err?.message || "Could not add line item to order.");
+      setError(err?.message || "Could not add item to order.");
     } finally {
       setSubmitting(false);
     }
@@ -113,10 +116,10 @@ export function OrderItemsManager({
       <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs lg:col-span-5">
         <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
           <CardTitle className="text-base font-semibold text-[#143628]">
-            Add Order Line Item (`order_items`)
+            Add Order Item
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
-            Append food items with snapshot unit price to an order
+            Add menu items with current unit price to an existing order
           </CardDescription>
         </CardHeader>
 
@@ -139,7 +142,7 @@ export function OrderItemsManager({
                 htmlFor="targetOrder"
                 className="text-xs font-semibold text-[#183A2B]"
               >
-                Target Order (`order_id`)
+                Select Order
               </Label>
               <select
                 id="targetOrder"
@@ -158,6 +161,15 @@ export function OrderItemsManager({
                   ))
                 )}
               </select>
+              {orders.length === 0 && onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("orders")}
+                  className="pt-0.5 text-[11px] font-medium text-[#1A4B35] underline-offset-2 hover:underline"
+                >
+                  Create an Order →
+                </button>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -165,7 +177,7 @@ export function OrderItemsManager({
                 htmlFor="lineFoodItem"
                 className="text-xs font-semibold text-[#183A2B]"
               >
-                Food Item (`food_id`)
+                Food Item
               </Label>
               <select
                 id="lineFoodItem"
@@ -184,6 +196,15 @@ export function OrderItemsManager({
                   ))
                 )}
               </select>
+              {foodItems.length === 0 && onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("menu")}
+                  className="pt-0.5 text-[11px] font-medium text-[#1A4B35] underline-offset-2 hover:underline"
+                >
+                  Go to Menu →
+                </button>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -209,7 +230,7 @@ export function OrderItemsManager({
               disabled={submitting || orders.length === 0 || foodItems.length === 0}
               className="h-10 w-full rounded-lg border border-[#2C664C] bg-[#143628] text-sm font-semibold text-[#F1F7F4] hover:bg-[#1E4D39] hover:text-white disabled:opacity-60"
             >
-              {submitting ? "Adding Item..." : "Add Line Item"}
+              {submitting ? "Adding Item..." : "Add Item to Order"}
             </Button>
           </CardContent>
         </form>
@@ -220,7 +241,7 @@ export function OrderItemsManager({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold text-[#143628]">
-                Order Line Items Breakdown (`order_items`)
+                Order Items Breakdown
               </CardTitle>
               <CardDescription className="text-xs text-[#3D6652]">
                 {currentOrder
@@ -240,7 +261,7 @@ export function OrderItemsManager({
           {existingItems.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#A5C5B5] bg-[#EEF5F1] p-6 text-center">
               <p className="text-sm font-semibold text-[#194230]">
-                No line items attached to this order yet
+                No items attached to this order yet
               </p>
               <p className="mt-1 text-xs text-[#476E5B]">
                 Use the form on the left to add a food item and quantity.
@@ -262,7 +283,7 @@ export function OrderItemsManager({
                         {matched?.food_name ?? `Food #${line.food_id}`}
                       </p>
                       <p className="text-xs text-[#4C7360] tabular-nums">
-                        Qty: {line.quantity} · Price at purchase: ₱{price.toFixed(2)}
+                        Qty: {line.quantity} · Unit Price: ₱{price.toFixed(2)}
                       </p>
                     </div>
                     <span className="rounded-md border border-[#9AC2AE] bg-[#DCF0E5] px-2.5 py-1 text-xs font-semibold text-[#133B29] tabular-nums">

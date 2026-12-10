@@ -71,7 +71,7 @@ export function MenuManager({ foodItems, onItemCreated }: MenuManagerProps) {
             Add Food Item
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
-            Create a new record in <code className="rounded bg-[#D7E8DF] px-1 py-0.5">food_items</code>
+            Add a new dish, drink, or product to your menu
           </CardDescription>
         </CardHeader>
 
@@ -153,7 +153,7 @@ export function MenuManager({ foodItems, onItemCreated }: MenuManagerProps) {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold text-[#143628]">
-                Menu Catalog (`food_items`)
+                Menu Catalog
               </CardTitle>
               <CardDescription className="text-xs text-[#3D6652]">
                 All food items currently available for ordering
