@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { apiClient } from "@/lib/api";
+import type { DashboardTab } from "@/app/dashboard/page";
+import type { CustomerRecord } from "@/components/CustomersManager";
 import type { FoodItem, Order, OrderItem, OrderItemInput } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,13 +19,17 @@ import {
 interface OrdersManagerProps {
   orders: Order[];
   foodItems: FoodItem[];
+  customers?: CustomerRecord[];
   onOrderCreated: (order: Order) => void;
+  onNavigateTab?: (tab: DashboardTab) => void;
 }
 
 export function OrdersManager({
   orders,
   foodItems,
+  customers = [],
   onOrderCreated,
+  onNavigateTab,
 }: OrdersManagerProps) {
   const [customerId, setCustomerId] = useState("");
   const [selectedFoodId, setSelectedFoodId] = useState<string>(
@@ -37,6 +43,9 @@ export function OrdersManager({
 
   const activeFoodId =
     selectedFoodId || (foodItems[0]?.food_id ? String(foodItems[0].food_id) : "");
+
+  const activeCustomerId =
+    customerId || (customers[0]?.customer_id ? String(customers[0].customer_id) : "");
 
   const handleAddLineItem = () => {
     setError("");
@@ -74,9 +83,9 @@ export function OrdersManager({
     setError("");
     setFeedback("");
 
-    const numericCustomerId = Number(customerId);
+    const numericCustomerId = Number(activeCustomerId);
     if (Number.isNaN(numericCustomerId) || numericCustomerId <= 0) {
-      setError("Please enter a valid numeric Customer ID.");
+      setError("Please select a customer or enter a valid numeric Customer ID.");
       return;
     }
 
@@ -84,6 +93,10 @@ export function OrdersManager({
       setError("Add at least one food item to the order before saving.");
       return;
     }
+
+    const matchedCustomer = customers.find(
+      (c) => Number(c.customer_id) === numericCustomerId
+    );
 
     setSubmitting(true);
     try {
@@ -109,6 +122,7 @@ export function OrdersManager({
         ...created,
         order_id: orderId,
         customer_id: created?.customer_id ?? numericCustomerId,
+        customer_name: created?.customer_name ?? matchedCustomer?.customer_name,
         total_amount: Number(created?.total_amount ?? computedTotal),
         items: created?.items ?? mappedLineItems,
       };
@@ -152,24 +166,53 @@ export function OrdersManager({
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="customerId" className="text-xs font-semibold text-[#183A2B]">
-                Customer ID (`customer_id`)
+              <Label
+                htmlFor={customers.length > 0 ? "customerSelect" : "customerId"}
+                className="text-xs font-semibold text-[#183A2B]"
+              >
+                Customer
               </Label>
-              <Input
-                id="customerId"
-                type="number"
-                min="1"
-                placeholder="e.g., 1"
-                value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-                required
-                className="h-10 rounded-lg border-[#B7D2C4] bg-[#EEF5F1] text-sm text-[#14291F] tabular-nums placeholder:text-[#688B7A] focus-visible:border-[#245942] focus-visible:ring-2 focus-visible:ring-[#245942]/30"
-              />
+              {customers.length > 0 ? (
+                <select
+                  id="customerSelect"
+                  value={activeCustomerId}
+                  onChange={(e) => setCustomerId(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-[#B7D2C4] bg-[#EEF5F1] px-3 text-sm text-[#14291F] focus:border-[#245942] focus:outline-none focus:ring-2 focus:ring-[#245942]/30"
+                >
+                  {customers.map((cust) => (
+                    <option key={cust.customer_id} value={String(cust.customer_id)}>
+                      {cust.customer_name} (#{cust.customer_id})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="space-y-1.5">
+                  <Input
+                    id="customerId"
+                    type="number"
+                    min="1"
+                    placeholder="e.g., 1"
+                    value={customerId}
+                    onChange={(e) => setCustomerId(e.target.value)}
+                    required
+                    className="h-10 rounded-lg border-[#B7D2C4] bg-[#EEF5F1] text-sm text-[#14291F] tabular-nums placeholder:text-[#688B7A] focus-visible:border-[#245942] focus-visible:ring-2 focus-visible:ring-[#245942]/30"
+                  />
+                  {onNavigateTab && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab("customers")}
+                      className="text-[11px] font-medium text-[#1A4B35] underline-offset-2 hover:underline"
+                    >
+                      Add Customer →
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="rounded-xl border border-[#C7DDD2] bg-[#EEF5F1] p-3.5 space-y-3">
+            <div className="space-y-3 rounded-xl border border-[#C7DDD2] bg-[#EEF5F1] p-3.5">
               <p className="text-xs font-semibold text-[#183A2B]">
-                Add Order Item (`order_items`)
+                Add Order Item
               </p>
 
               <div className="space-y-1">
@@ -193,6 +236,15 @@ export function OrdersManager({
                     ))
                   )}
                 </select>
+                {foodItems.length === 0 && onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab("menu")}
+                    className="pt-0.5 text-[11px] font-medium text-[#1A4B35] underline-offset-2 hover:underline"
+                  >
+                    Go to Menu →
+                  </button>
+                )}
               </div>
 
               <div className="flex items-end gap-2.5">
@@ -222,7 +274,7 @@ export function OrdersManager({
             </div>
 
             {lineItems.length > 0 && (
-              <div className="rounded-xl border border-[#C7DDD2] bg-white p-3 space-y-2">
+              <div className="space-y-2 rounded-xl border border-[#C7DDD2] bg-white p-3">
                 <div className="flex items-center justify-between text-xs font-semibold text-[#183A2B]">
                   <span>Selected Items ({lineItems.length})</span>
                   <span className="tabular-nums">Total: ₱{computedTotal.toFixed(2)}</span>
@@ -263,10 +315,9 @@ export function OrdersManager({
                 </div>
               </div>
             )}
-npm run build
 
             <div className="flex items-center justify-between rounded-lg border border-[#B7D2C4] bg-[#E6F1EB] px-3.5 py-2.5 text-sm">
-              <span className="font-medium text-[#183A2B]">Order Total (`total_amount`)</span>
+              <span className="font-medium text-[#183A2B]">Order Total</span>
               <span className="font-bold text-[#12291E] tabular-nums">
                 ₱{computedTotal.toFixed(2)}
               </span>
@@ -288,7 +339,7 @@ npm run build
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold text-[#143628]">
-                Order Log (`orders`)
+                Order Log
               </CardTitle>
               <CardDescription className="text-xs text-[#3D6652]">
                 Recorded customer orders and transaction totals

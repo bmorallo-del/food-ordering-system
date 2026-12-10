@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiClient } from "@/lib/api";
 import type { FoodItem, Supplier } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -36,12 +36,31 @@ export function CatalogActionsManager({
     selectedFoodId || (foodItems[0]?.food_id ? String(foodItems[0].food_id) : "");
   const activeFood = foodItems.find((f) => String(f.food_id) === activeFoodId);
 
-  const [editName, setEditName] = useState("");
-  const [editCategory, setEditCategory] = useState("");
-  const [editPrice, setEditPrice] = useState("");
+  const [editName, setEditName] = useState(activeFood?.food_name ?? "");
+  const [editCategory, setEditCategory] = useState(activeFood?.category ?? "");
+  const [editPrice, setEditPrice] = useState(
+    activeFood ? String(activeFood.price) : ""
+  );
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (foodItems.length === 0) {
+      setSelectedFoodId("");
+      setEditName("");
+      setEditCategory("");
+      setEditPrice("");
+      return;
+    }
+
+    const currentItem =
+      foodItems.find((f) => String(f.food_id) === selectedFoodId) ?? foodItems[0];
+    setSelectedFoodId(String(currentItem.food_id));
+    setEditName(currentItem.food_name);
+    setEditCategory(currentItem.category);
+    setEditPrice(String(currentItem.price));
+  }, [foodItems, selectedFoodId]);
 
   const handleLoadFoodIntoEditor = (foodIdStr: string) => {
     setSelectedFoodId(foodIdStr);
@@ -148,10 +167,11 @@ export function CatalogActionsManager({
       <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs">
         <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
           <CardTitle className="text-base font-semibold text-[#143628]">
-            Edit or Remove Food Item (`PATCH` / `DELETE`)
+            Edit or Remove Food Item
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
-            Update menu details or remove test items from `/food/:id`
+            Update menu details or remove items via{" "}
+            <code className="rounded bg-[#D7E8DF] px-1 py-0.5">/food/:id</code>
           </CardDescription>
         </CardHeader>
 
@@ -268,10 +288,11 @@ export function CatalogActionsManager({
       <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs">
         <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
           <CardTitle className="text-base font-semibold text-[#143628]">
-            Remove Suppliers (`DELETE /suppliers/:id`)
+            Remove Suppliers
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
-            Clean up test or inactive supplier records
+            Clean up test or inactive records via{" "}
+            <code className="rounded bg-[#D7E8DF] px-1 py-0.5">/suppliers/:id</code>
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-4">

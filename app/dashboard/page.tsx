@@ -25,7 +25,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-type DashboardTab =
+export type DashboardTab =
   | "overview"
   | "menu"
   | "supply"
@@ -137,8 +137,10 @@ export default function DashboardPage() {
 
   const tabs: { id: DashboardTab; label: string }[] = [
     { id: "overview", label: "Overview" },
-    { id: "menu", label: `Menu (${foodItems.length})` }, { id: "supply", label: `Deliveries & Suppliers (${deliveries.length})` },
-    { id: "orders", label: `Orders (${orders.length})` }, { id: "customers", label: `Customers (${customers.length})` },
+    { id: "menu", label: `Menu (${foodItems.length})` },
+    { id: "supply", label: `Deliveries & Suppliers (${deliveries.length})` },
+    { id: "orders", label: `Orders (${orders.length})` },
+    { id: "customers", label: `Customers (${customers.length})` },
     { id: "line-items", label: "Order Items" },
     { id: "catalog", label: "Edit / Delete" },
   ];
@@ -187,7 +189,227 @@ export default function DashboardPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${ isActive ? "border border-[#69A889] bg-[#245942] text-white shadow-2xs" : "text-[#B6D9C7] hover:bg-[#193F2F] hover:text-white" }`} > {tab.label} </button> ); })} </nav> </header>  <main className="mx-auto max-w-6xl space-y-6 px-6 py-7"> {error && ( <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800"> {error} </div> )}  <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"> <Card className="border-[#B7D2C4] bg-[#F7FAF8] shadow-2xs"> <CardHeader className="pb-2"> <div className="flex items-center justify-between"> <CardDescription className="text-xs font-semibold text-[#355E4B]"> Food Items </CardDescription> <span className="rounded-md border border-[#B8D4C5] bg-[#E1EFE8] px-2 py-0.5 text-[11px] font-medium text-[#1D4935]"> food_items </span> </div> <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#12291E]"> {foodItems.length} </CardTitle> </CardHeader> <CardContent className="text-xs text-[#4A6F5D]"> Menu listings &amp; categories </CardContent> </Card>  <Card className="border-[#9EC2B0] bg-[#E7F2EC] shadow-2xs"> <CardHeader className="pb-2"> <div className="flex items-center justify-between"> <CardDescription className="text-xs font-semibold text-[#234E3A]"> Customer Orders </CardDescription> <span className="rounded-md border border-[#8BB8A1] bg-[#CBE3D7] px-2 py-0.5 text-[11px] font-semibold text-[#143D2A]"> orders </span> </div> <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#102B1E]"> {orders.length} </CardTitle> </CardHeader> <CardContent className="text-xs text-[#2E5C46] tabular-nums"> Revenue:{" "} <span className="font-bold text-[#143D2A]"> ₱{totalOrderRevenue.toFixed(2)} </span> </CardContent> </Card>  <Card className="border-[#B7D2C4] bg-[#F7FAF8] shadow-2xs"> <CardHeader className="pb-2"> <div className="flex items-center justify-between"> <CardDescription className="text-xs font-semibold text-[#355E4B]"> Deliveries Logged </CardDescription> <span className="rounded-md border border-[#B8D4C5] bg-[#E1EFE8] px-2 py-0.5 text-[11px] font-medium text-[#1D4935]"> deliveries </span> </div> <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#12291E]"> {deliveries.length} </CardTitle> </CardHeader> <CardContent className="text-xs text-[#4A6F5D] tabular-nums"> {totalUnitsDelivered} units · Spend:{" "} <span className="font-semibold text-[#1B4332]"> ₱{totalSupplyCost.toFixed(2)} </span> </CardContent> </Card>  <Card className="border-[#B7D2C4] bg-[#F7FAF8] shadow-2xs"> <CardHeader className="pb-2"> <div className="flex items-center justify-between"> <CardDescription className="text-xs font-semibold text-[#355E4B]"> Active Suppliers </CardDescription> <span className="rounded-md border border-[#B8D4C5] bg-[#E1EFE8] px-2 py-0.5 text-[11px] font-medium text-[#1D4935]"> suppliers </span> </div> <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#12291E]"> {suppliers.length} </CardTitle> </CardHeader> <CardContent className="text-xs text-[#4A6F5D]"> Verified external partners </CardContent> </Card> </section>  {activeTab === "overview" && ( <section className="grid gap-6 lg:grid-cols-2"> <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs"> <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4"> <div className="flex items-center justify-between"> <div> <CardTitle className="text-base font-semibold text-[#143628]"> Menu &amp; Pricing </CardTitle> <CardDescription className="text-xs text-[#3D6652]"> Food items, categories, and unit prices </CardDescription> </div> <span className="rounded-full border border-[#9EC2B0] bg-[#D5E8DE] px-3 py-0.5 text-xs font-semibold text-[#153C2B] tabular-nums"> {foodItems.length} items </span> </div> </CardHeader> <CardContent className="pt-4"> {loadingData ? ( <div className="space-y-3 py-2"> <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" /> <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" /> </div> ) : foodItems.length === 0 ? ( <div className="rounded-xl border border-dashed border-[#A5C5B5] bg-[#EEF5F1] p-6 text-center"> <p className="text-sm font-semibold text-[#194230]"> No food items listed yet </p> <p className="mt-1 text-xs text-[#476E5B]"> Items from{" "} <code className="rounded bg-[#D7E8DF] px-1.5 py-0.5 font-medium text-[#153B2A]"> /food </code>{" "} will appear here once added or seeded. </p> </div> ) : ( <div className="divide-y divide-[#DCE9E2]"> {foodItems.map((item, index) => ( <div key={item.food_id ?? `${item.food_name}-${index}`} className="flex items-center justify-between py-3 text-sm transition-colors hover:bg-[#ECF5F0]" > <div> <p className="font-medium text-[#142B20]"> {item.food_name} </p> <p className="text-xs text-[#4C7360]"> {item.category} </p> </div> <span className="rounded-md border border-[#9AC2AE] bg-[#DCF0E5] px-2.5 py-1 text-xs font-semibold text-[#133B29] tabular-nums"> ₱{Number(item.price).toFixed(2)} </span> </div> ))} </div> )} </CardContent> </Card>  <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs"> <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4"> <div className="flex items-center justify-between"> <div> <CardTitle className="text-base font-semibold text-[#143628]"> Recent Deliveries </CardTitle> <CardDescription className="text-xs text-[#3D6652]"> Incoming stock quantities and supplier unit costs </CardDescription> </div> <span className="rounded-full border border-[#9EC2B0] bg-[#D5E8DE] px-3 py-0.5 text-xs font-semibold text-[#153C2B] tabular-nums"> {deliveries.length} logs </span> </div> </CardHeader> <CardContent className="pt-4"> {loadingData ? ( <div className="space-y-3 py-2"> <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" /> <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" /> </div> ) : deliveries.length === 0 ? ( <div className="rounded-xl border border-dashed border-[#A5C5B5] bg-[#EEF5F1] p-6 text-center"> <p className="text-sm font-semibold text-[#194230]"> No supply deliveries recorded yet </p> <p className="mt-1 text-xs text-[#476E5B]"> Incoming stock from{" "} <code className="rounded bg-[#D7E8DF] px-1.5 py-0.5 font-medium text-[#153B2A]"> /deliveries </code>{" "} will display here with unit costs. </p> </div> ) : ( <div className="divide-y divide-[#DCE9E2]"> {deliveries.map((del, index) => ( <div key={del.delivery_id ?? `${del.food_id}-${index}`} className="flex items-center justify-between py-3 text-sm transition-colors hover:bg-[#ECF5F0]" > <div> <p className="font-medium text-[#142B20]"> {del.food_name ?? `Food #${del.food_id}`} · Supplier #
+                className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "border border-[#69A889] bg-[#245942] text-white shadow-2xs"
+                    : "text-[#B6D9C7] hover:bg-[#193F2F] hover:text-white"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="mx-auto max-w-6xl space-y-6 px-6 py-7">
+        {error && (
+          <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            {error}
+          </div>
+        )}
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="border-[#B7D2C4] bg-[#F7FAF8] shadow-2xs">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardDescription className="text-xs font-semibold text-[#355E4B]">
+                  Food Items
+                </CardDescription>
+                <span className="rounded-md border border-[#B8D4C5] bg-[#E1EFE8] px-2 py-0.5 text-[11px] font-medium text-[#1D4935]">
+                  Catalog
+                </span>
+              </div>
+              <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#12291E]">
+                {foodItems.length}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-[#4A6F5D]">
+              Menu listings &amp; categories
+            </CardContent>
+          </Card>
+
+          <Card className="border-[#9EC2B0] bg-[#E7F2EC] shadow-2xs">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardDescription className="text-xs font-semibold text-[#234E3A]">
+                  Customer Orders
+                </CardDescription>
+                <span className="rounded-md border border-[#8BB8A1] bg-[#CBE3D7] px-2 py-0.5 text-[11px] font-semibold text-[#143D2A]">
+                  Sales
+                </span>
+              </div>
+              <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#102B1E]">
+                {orders.length}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-[#2E5C46] tabular-nums">
+              Revenue:{" "}
+              <span className="font-bold text-[#143D2A]">
+                ₱{totalOrderRevenue.toFixed(2)}
+              </span>
+            </CardContent>
+          </Card>
+
+          <Card className="border-[#B7D2C4] bg-[#F7FAF8] shadow-2xs">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardDescription className="text-xs font-semibold text-[#355E4B]">
+                  Deliveries Logged
+                </CardDescription>
+                <span className="rounded-md border border-[#B8D4C5] bg-[#E1EFE8] px-2 py-0.5 text-[11px] font-medium text-[#1D4935]">
+                  Inbound
+                </span>
+              </div>
+              <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#12291E]">
+                {deliveries.length}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-[#4A6F5D] tabular-nums">
+              {totalUnitsDelivered} units · Spend:{" "}
+              <span className="font-semibold text-[#1B4332]">
+                ₱{totalSupplyCost.toFixed(2)}
+              </span>
+            </CardContent>
+          </Card>
+
+          <Card className="border-[#B7D2C4] bg-[#F7FAF8] shadow-2xs">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between">
+                <CardDescription className="text-xs font-semibold text-[#355E4B]">
+                  Active Suppliers
+                </CardDescription>
+                <span className="rounded-md border border-[#B8D4C5] bg-[#E1EFE8] px-2 py-0.5 text-[11px] font-medium text-[#1D4935]">
+                  Partners
+                </span>
+              </div>
+              <CardTitle className="pt-1 text-2xl font-bold tabular-nums text-[#12291E]">
+                {suppliers.length}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-[#4A6F5D]">
+              Verified external partners
+            </CardContent>
+          </Card>
+        </section>
+
+        {activeTab === "overview" && (
+          <section className="grid gap-6 lg:grid-cols-2">
+            <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs">
+              <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-base font-semibold text-[#143628]">
+                      Menu &amp; Pricing
+                    </CardTitle>
+                    <CardDescription className="text-xs text-[#3D6652]">
+                      Food items, categories, and unit prices
+                    </CardDescription>
+                  </div>
+                  <span className="rounded-full border border-[#9EC2B0] bg-[#D5E8DE] px-3 py-0.5 text-xs font-semibold text-[#153C2B] tabular-nums">
+                    {foodItems.length} items
+                  </span>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                {loadingData ? (
+                  <div className="space-y-3 py-2">
+                    <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" />
+                    <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" />
+                  </div>
+                ) : foodItems.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#A5C5B5] bg-[#EEF5F1] p-6 text-center">
+                    <p className="text-sm font-semibold text-[#194230]">
+                      No food items listed yet
+                    </p>
+                    <p className="mt-1 text-xs text-[#476E5B]">
+                      Add your menu dishes and prices to start taking orders and logging stock.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveTab("menu")}
+                      className="mt-3 border-[#8CB5A0] bg-white text-xs font-semibold text-[#153C2B] hover:bg-[#DFECE5]"
+                    >
+                      Go to Menu →
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#DCE9E2]">
+                    {foodItems.map((item, index) => (
+                      <div
+                        key={item.food_id ?? `${item.food_name}-${index}`}
+                        className="flex items-center justify-between py-3 text-sm transition-colors hover:bg-[#ECF5F0]"
+                      >
+                        <div>
+                          <p className="font-medium text-[#142B20]">
+                            {item.food_name}
+                          </p>
+                          <p className="text-xs text-[#4C7360]">
+                            {item.category}
+                          </p>
+                        </div>
+                        <span className="rounded-md border border-[#9AC2AE] bg-[#DCF0E5] px-2.5 py-1 text-xs font-semibold text-[#133B29] tabular-nums">
+                          ₱{Number(item.price).toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs">
+              <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-base font-semibold text-[#143628]">
+                      Recent Deliveries
+                    </CardTitle>
+                    <CardDescription className="text-xs text-[#3D6652]">
+                      Incoming stock quantities and supplier unit costs
+                    </CardDescription>
+                  </div>
+                  <span className="rounded-full border border-[#9EC2B0] bg-[#D5E8DE] px-3 py-0.5 text-xs font-semibold text-[#153C2B] tabular-nums">
+                    {deliveries.length} logs
+                  </span>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                {loadingData ? (
+                  <div className="space-y-3 py-2">
+                    <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" />
+                    <div className="h-10 animate-pulse rounded-lg bg-[#E3EFE9]" />
+                  </div>
+                ) : deliveries.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#A5C5B5] bg-[#EEF5F1] p-6 text-center">
+                    <p className="text-sm font-semibold text-[#194230]">
+                      No supply deliveries recorded yet
+                    </p>
+                    <p className="mt-1 text-xs text-[#476E5B]">
+                      Register suppliers and log incoming food deliveries with unit costs.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setActiveTab("supply")}
+                      className="mt-3 border-[#8CB5A0] bg-white text-xs font-semibold text-[#153C2B] hover:bg-[#DFECE5]"
+                    >
+                      Log Delivery →
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#DCE9E2]">
+                    {deliveries.map((del, index) => (
+                      <div
+                        key={del.delivery_id ?? `${del.food_id}-${index}`}
+                        className="flex items-center justify-between py-3 text-sm transition-colors hover:bg-[#ECF5F0]"
+                      >
+                        <div>
+                          <p className="font-medium text-[#142B20]">
+                            {del.food_name ?? `Food #${del.food_id}`} · Supplier #
                             {del.supplier_id}
                           </p>
                           <p className="text-xs text-[#4C7360] tabular-nums">

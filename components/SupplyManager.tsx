@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { apiClient } from "@/lib/api";
+import type { DashboardTab } from "@/app/dashboard/page";
 import type { Delivery, FoodItem, Supplier } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ interface SupplyManagerProps {
   foodItems: FoodItem[];
   onDeliveryCreated: (delivery: Delivery) => void;
   onSupplierCreated: (supplier: Supplier) => void;
+  onNavigateTab?: (tab: DashboardTab) => void;
 }
 
 export function SupplyManager({
@@ -28,6 +30,7 @@ export function SupplyManager({
   foodItems,
   onDeliveryCreated,
   onSupplierCreated,
+  onNavigateTab,
 }: SupplyManagerProps) {
   const [supplierName, setSupplierName] = useState("");
   const [contactNumber, setContactNumber] = useState("");
@@ -177,10 +180,11 @@ export function SupplyManager({
         <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs">
           <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
             <CardTitle className="text-base font-semibold text-[#143628]">
-              Log Stock Delivery (`deliveries`)
+              Log Stock Delivery
             </CardTitle>
             <CardDescription className="text-xs text-[#3D6652]">
-              Record incoming food stock, supplier, and per-unit cost
+              Record incoming stock in{" "}
+              <code className="rounded bg-[#D7E8DF] px-1 py-0.5">deliveries</code> with supplier &amp; unit cost
             </CardDescription>
           </CardHeader>
 
@@ -188,7 +192,7 @@ export function SupplyManager({
             <CardContent className="space-y-4 pt-5">
               <div className="space-y-1.5">
                 <Label htmlFor="deliveryFood" className="text-xs font-semibold text-[#183A2B]">
-                  Food Item (`food_id`)
+                  Food Item
                 </Label>
                 <select
                   id="deliveryFood"
@@ -207,6 +211,15 @@ export function SupplyManager({
                     ))
                   )}
                 </select>
+                {foodItems.length === 0 && onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab("menu")}
+                    className="pt-0.5 text-[11px] font-medium text-[#1A4B35] underline-offset-2 hover:underline"
+                  >
+                    Go to Menu →
+                  </button>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -214,7 +227,7 @@ export function SupplyManager({
                   htmlFor="deliverySupplier"
                   className="text-xs font-semibold text-[#183A2B]"
                 >
-                  Supplier (`supplier_id`)
+                  Supplier
                 </Label>
                 <select
                   id="deliverySupplier"
@@ -290,7 +303,7 @@ export function SupplyManager({
         <Card className="overflow-hidden border-[#B2CFC0] bg-[#F8FBF9] shadow-2xs">
           <CardHeader className="border-b border-[#CFE0D7] bg-[#E6F1EB] pb-4">
             <CardTitle className="text-base font-semibold text-[#143628]">
-              Add Supplier (`suppliers`)
+              Add Supplier
             </CardTitle>
             <CardDescription className="text-xs text-[#3D6652]">
               Register external food suppliers and contact details
@@ -362,7 +375,7 @@ export function SupplyManager({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold text-[#143628]">
-                Suppliers Directory (`suppliers`)
+                Suppliers Directory
               </CardTitle>
               <CardDescription className="text-xs text-[#3D6652]">
                 External food supply partners

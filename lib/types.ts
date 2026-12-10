@@ -60,3 +60,12 @@ export interface Delivery {
   created_at?: string;
   updated_at?: string;
 }
+
+export type DashboardTab =
+  | "overview"
+  | "menu"
+  | "supply"
+  | "orders"
+  | "customers"
+  | "line-items"
+  | "catalog";
