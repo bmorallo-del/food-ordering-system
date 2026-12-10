@@ -170,8 +170,7 @@ export function CatalogActionsManager({
             Edit or Remove Food Item
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
-            Update menu details or remove items via{" "}
-            <code className="rounded bg-[#D7E8DF] px-1 py-0.5">/food/:id</code>
+            Update menu item names, categories, or prices, or remove items from the catalog
           </CardDescription>
         </CardHeader>
 
@@ -291,8 +290,7 @@ export function CatalogActionsManager({
             Remove Suppliers
           </CardTitle>
           <CardDescription className="text-xs text-[#3D6652]">
-            Clean up test or inactive records via{" "}
-            <code className="rounded bg-[#D7E8DF] px-1 py-0.5">/suppliers/:id</code>
+            Clean up test or inactive supplier records
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
